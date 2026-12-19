@@ -8,45 +8,16 @@ import hl from "highlight.js/lib/core";
 import cpp from "highlight.js/lib/languages/cpp";
 import {
   createIcons,
-  Star,
+  House,
+  Archive,
+  ChevronsDown,
+  Moon,
   Search,
-  Download,
-  Hash,
-  CalendarDays,
-  PenLine,
-  BookOpen,
-  Trophy,
-  Layers,
-  CodeXml,
-  NotebookPen,
-  FileCode,
-  ArrowLeft,
   Tags,
-  Library,
-  BookMarked,
 } from "lucide";
 hl.registerLanguage("cpp", cpp);
 const icons = () =>
-  createIcons({
-    icons: {
-      Star,
-      Search,
-      Download,
-      Hash,
-      CalendarDays,
-      PenLine,
-      BookOpen,
-      Trophy,
-      Layers,
-      CodeXml,
-      NotebookPen,
-      FileCode,
-      ArrowLeft,
-      Tags,
-      Library,
-      BookMarked,
-    },
-  });
+  createIcons({ icons: { House, Archive, ChevronsDown, Moon, Search, Tags } });
 const $ = (s) => document.querySelector(s),
   E = (s) =>
     String(s)
@@ -54,22 +25,13 @@ const $ = (s) => document.querySelector(s),
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
-const icon = (n) => '<i data-lucide="' + n + '"></i>',
-  types = ["题解", "比赛复盘", "算法专题"],
-  views = ["全部笔记", ...types, "星标复习", "模板库"],
-  symbols = [
-    "book-open",
-    "notebook-pen",
-    "trophy",
-    "layers",
-    "star",
-    "code-xml",
-  ];
+const types = ["题解", "比赛复盘", "算法专题", "随笔"];
 const templates = [
   ["题意简述", "关键观察", "解法与证明", "复杂度", "易错点", "参考代码"],
   ["比赛信息", "时间分配", "逐题复盘", "补题计划"],
   ["适用条件", "核心原理", "正确性证明", "复杂度", "例题与变式"],
 ];
+templates.push([]);
 const snippets = [
   [
     "树状数组",
@@ -162,190 +124,221 @@ function count(a) {
   for (let x of a) m.set(x, (m.get(x) || 0) + 1);
   return [...m].sort((a, b) => b[1] - a[1]);
 }
-function chips(a) {
-  return a
-    .map(
-      ([t, c]) =>
-        '<button class="chip ' +
-        (tag === t ? "active" : "") +
-        '" data-tag="' +
-        E(t) +
-        '">' +
-        E(t) +
-        (c ? " <i>" + c + "</i>" : "") +
-        "</button>",
-    )
-    .join("");
-}
 function render() {
-  let a = notes(),
+  const a = [...notes()].sort((x, y) => y.month.localeCompare(x.month)),
     tags = count(a.flatMap((n) => n.tags)),
-    months = count(a.map((n) => n.month)).sort((a, b) =>
-      b[0].localeCompare(a[0]),
-    );
-  $("#stats").innerHTML =
-    "<b>" +
-    a.length +
-    "</b> 篇笔记 <em></em><b>" +
-    tags.length +
-    "</b> 个标签 <em></em><b>" +
-    a.filter((n) => n.star).length +
-    "</b> 篇星标";
-  $("#nav").innerHTML = views
-    .map(
-      (x, i) =>
-        '<button data-v="' +
-        i +
-        '" class="' +
-        (i === v ? "active" : "") +
-        '">' +
-        icon(symbols[i]) +
-        x +
-        "</button>",
-    )
+    cats = count(a.map((n) => n.type));
+  const page = location.hash.slice(1).split("/")[0],
+    label = decodeURIComponentSafe(location.hash.split("/")[1] || "");
+  $("#counts").innerHTML = [
+    ["tags", tags.length, "标签"],
+    ["categories", cats.length, "分类"],
+    ["archives", a.length, "文章"],
+  ]
+    .map(([r, n, t]) => '<a href="#' + r + '"><b>' + n + "</b>" + t + "</a>")
     .join("");
-  $("#months").innerHTML =
-    months
+  $("#desk").hidden = page !== "write";
+  q.hidden = page !== "search";
+  let s = "",
+    list = a;
+  if (page === "search")
+    list = a.filter((n) =>
+      [n.title, n.body, ...n.tags]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.value.trim().toLowerCase()),
+    );
+  if (page === "stars") list = a.filter((n) => n.star);
+  if (page === "write") s = "";
+  else if (page === "code")
+    s = snippets
       .map(
-        ([m, c]) =>
-          '<button class="' +
-          (m === month ? "active" : "") +
-          '" data-month="' +
-          m +
-          '">' +
-          m.replace("-", " 年 ") +
-          " 月<b>" +
-          c +
-          "</b></button>",
+        ([t, d, c]) =>
+          "<details><summary>" +
+          t +
+          '</summary><div class="body">' +
+          markdown(
+            d +
+              "\n\n" +
+              fence +
+              "cpp\n#include <bits/stdc++.h>\nusing namespace std;\n" +
+              c +
+              "\n" +
+              fence,
+          ) +
+          "</div></details>",
       )
-      .join("") || "<p>写下第一篇笔记后，按月份自动归档。</p>";
-  $("#tags").innerHTML =
-    chips(tags.slice(0, expanded ? undefined : 12)) +
-      (tags.length > 12
-        ? '<button id="expand">' +
-          (expanded ? "收起" : "展开全部") +
-          "</button>"
-        : "") || "<p>为笔记添加标签，在这里按算法查找。</p>";
-  $("#heading").textContent = tag || month || views[v];
-  const query = q.value.trim().toLowerCase();
-  let list = a
-    .filter(
-      (n) =>
-        (!v || (v === 4 ? n.star : n.type === views[v])) &&
-        (!month || n.month === month) &&
-        (!tag || n.tags.includes(tag)) &&
-        [n.title, n.body, ...n.tags].join(" ").toLowerCase().includes(query),
-    )
-    .sort((x, y) => y.month.localeCompare(x.month));
-  let start =
-    !v && !tag && !month && !query
-      ? '<div class="start">' +
-        types
+      .join("");
+  else if (page === "archives") {
+    s =
+      "<section><h2>文章归档</h2>" +
+      count(a.map((n) => n.month))
+        .sort((x, y) => y[0].localeCompare(x[0]))
+        .map(
+          ([m]) =>
+            "<h3>" +
+            m +
+            "</h3>" +
+            a
+              .filter((n) => n.month === m)
+              .map(
+                (n) =>
+                  '<p><a href="#note/' + n.id + '">' + E(n.title) + "</a></p>",
+              )
+              .join(""),
+        )
+        .join("") +
+      (a.length ? "" : "暂无文章") +
+      "</section>";
+  } else {
+    if (["tags", "categories"].includes(page)) {
+      let isTag = page === "tags";
+      s =
+        "<section><h2>" +
+        (isTag ? "标签" : "分类") +
+        "</h2>" +
+        (isTag ? tags : cats)
           .map(
-            (x, i) =>
-              '<button data-start="' +
-              i +
-              '"><span>↗</span>' +
-              icon(symbols[i + 1]) +
-              "<b>写" +
-              x +
-              "</b><p>" +
-              ["思路、证明与代码", "时间线与补题计划", "原理、例题与变式"][i] +
-              "</p></button>",
+            ([t, c]) =>
+              '<a class="tag ' +
+              (t === label ? "on" : "") +
+              '" href="#' +
+              page +
+              "/" +
+              encodeURIComponent(t) +
+              '">' +
+              E(t) +
+              " <sup>" +
+              c +
+              "</sup></a>",
           )
           .join("") +
-        "</div>"
-      : "";
-  $("#list").innerHTML =
-    start +
-    (v === 5
-      ? snippets
-          .map(([t, d, c]) => [t, d, c])
-          .filter((x) => x.join(" ").toLowerCase().includes(query))
-          .map(
-            ([t, d, c]) =>
-              '<details class="entry"><summary>' +
-              t +
-              '</summary><div class="body">' +
-              markdown(
-                d +
-                  "\n\n" +
-                  fence +
-                  "cpp\n#include <bits/stdc++.h>\nusing namespace std;\n" +
-                  c +
-                  "\n" +
-                  fence,
-              ) +
-              "</div></details>",
-          )
-          .join("")
-      : list
-          .map(
-            (n) =>
-              '<div class="entry"><div class="meta"><strong>' +
-              n.type +
-              "</strong>" +
-              n.month +
-              '</div><a href="#note/' +
-              n.id +
-              '">' +
-              E(n.title) +
-              '</a><button aria-label="切换星标" data-star="' +
-              n.id +
-              '" class="star ' +
-              (n.star ? "marked" : "") +
-              '">' +
-              icon("star") +
-              "</button>" +
-              chips(n.tags.map((t) => [t])) +
-              "</div>",
-          )
-          .join(""));
-  if (!$("#list").innerHTML || (!list.length && v !== 5))
-    $("#list").innerHTML +=
-      '<div class="empty">' +
-      icon("book-marked") +
-      (start
-        ? "<b>手记的第一页，留给你。</b>选择上方模板，开始记录。"
-        : v === 4 && !query
-          ? "<b>还没有星标笔记</b>点击笔记右上角的星星，加入复习列表。"
-          : '<b>没有找到笔记</b><button data-v="0">查看全部</button>') +
-      "</div>";
+        "</section>";
+      if (label)
+        list = a.filter((n) =>
+          isTag ? n.tags.includes(label) : n.type === label,
+        );
+    }
+    s +=
+      list
+        .map((n) => {
+          let excerpt = n.body
+            .replace(/```[\s\S]*?```/g, "")
+            .replace(/^#+.*$/gm, "")
+            .replace(/\s+/g, " ")
+            .trim();
+          return (
+            '<section><h2><a href="#note/' +
+            n.id +
+            '">' +
+            E(n.title) +
+            '</a></h2><div class="excerpt">' +
+            markdown(excerpt.slice(0, 140)) +
+            (excerpt.length > 140 ? "…" : "") +
+            '</div><div class="meta">' +
+            n.month +
+            "　" +
+            n.type +
+            '<a href="#note/' +
+            n.id +
+            '">阅读全文 →</a></div></section>'
+          );
+        })
+        .join("") ||
+      "<section><h2>" +
+        (page === "search"
+          ? "没有找到相关文章"
+          : page === "stars"
+            ? "暂无星标"
+            : "暂无文章") +
+        "</h2><p>" +
+        (a.length ? "" : '<a href="#write">开始写第一篇文章 →</a>') +
+        "</p></section>";
+  }
+  $("#list").innerHTML = s;
   icons();
+}
+function decodeURIComponentSafe(t) {
+  try {
+    return decodeURIComponent(t);
+  } catch {
+    return "";
+  }
+}
+function home() {
+  location.hash = "posts";
+  route();
 }
 function route() {
   let n = notes().find((x) => "#note/" + x.id === location.hash),
     art = $("article");
-  $("#layout").hidden = $("#hero").hidden = !!n;
-  art.hidden = !n;
+  $("#layout").hidden = !!n;
+  $("#reader").hidden = !n;
+  $("#hero").hidden = !!location.hash && location.hash !== "#posts";
+  document.title = (n ? n.title + " | " : "") + "nullptr's Blog";
   if (n) {
     art.innerHTML =
-      '<div class="line"><button id="back">← 返回列表</button>' +
-      n.type +
-      " · " +
-      n.month +
-      (n.url
-        ? '<a target="_blank" rel="noopener noreferrer" href="' +
-          E(n.url) +
-          '">原题 ↗</a>'
-        : "") +
-      '<button id="edit">编辑笔记</button></div><h1>' +
+      "<h1>" +
       E(n.title) +
-      "</h1>" +
-      chips(n.tags.map((t) => [t])) +
-      '<div class="body">' +
+      '</h1><div class="meta">nullptr · ' +
+      n.month +
+      " · " +
+      n.type +
+      " · 约 " +
+      Math.max(1, Math.ceil(n.body.length / 450)) +
+      " 分钟" +
+      (n.url
+        ? '<a href="' + E(n.url) + '" target="_blank" rel="noopener">原题 ↗</a>'
+        : "") +
+      '</div><div class="body">' +
       markdown(n.body) +
-      "</div>";
+      '</div><hr><div class="links"><a href="#posts">← 返回首页</a><button id="star">' +
+      (n.star ? "取消星标" : "加入星标") +
+      '</button><button id="edit">编辑</button></div>';
     $("#edit").onclick = () => edit(n);
-    $("#back").onclick = () => (location.hash = "");
-  }
+    $("#star").onclick = (e) => {
+      if (save(notes().map((x) => (x === n ? { ...n, star: !n.star } : x)))) {
+        n = notes().find((x) => x.id === n.id);
+        e.target.textContent = n.star ? "取消星标" : "加入星标";
+      }
+    };
+    let heads = [...art.querySelectorAll(".body h1,.body h2,.body h3")];
+    $("#toc").hidden = !heads.length;
+    $("#toc").innerHTML =
+      "<b>文章目录</b>" +
+      heads
+        .map(
+          (h, i) =>
+            '<button data-go="' + i + '">' + E(h.textContent) + "</button>",
+        )
+        .join("");
+    $("#toc").onclick = (e) =>
+      heads[e.target.dataset.go]?.scrollIntoView({ behavior: "smooth" });
+  } else art.innerHTML = "";
   render();
-  window.scrollTo(0, 0);
+  document.onscroll();
+  window.scrollTo(0, location.hash === "#posts" ? $("#hero").offsetHeight : 0);
+  if (location.hash === "#search") q.focus();
 }
-function home() {
-  if (location.hash) location.hash = "";
-  else render();
-}
+document.onscroll = () => {
+  $("header").classList.toggle(
+    "glass",
+    window.scrollY > 50 || $("#hero").hidden,
+  );
+  let heads = [
+      ...document.querySelectorAll(
+        "article .body h1,article .body h2,article .body h3",
+      ),
+    ],
+    idx = heads.findLastIndex((h) => h.getBoundingClientRect().top <= 130);
+  document
+    .querySelectorAll("#toc button")
+    .forEach((b, i) => b.classList.toggle("on", i === idx));
+};
+$("#search").onclick = () => (location.hash = "search");
+document.body.classList.toggle("dark", localStorage.dark === "true");
+$("#mode").onclick = () =>
+  (localStorage.dark = document.body.classList.toggle("dark"));
 function edit(n, i = 0) {
   editing = n;
   const d = new Date();
@@ -406,7 +399,7 @@ form.onkeydown = (e) => {
     form.requestSubmit();
   }
 };
-$("#add").onclick = () => edit(null, v > 0 && v < 4 ? v - 1 : 0);
+$("#add").onclick = () => edit(null, 3);
 $("#toggle").onclick = () => {
   let p = $("#preview");
   p.hidden = !p.hidden;
@@ -463,35 +456,12 @@ document.addEventListener("click", async (e) => {
     }
   }
   if ("start" in d) edit(null, +d.start);
-  if ("star" in d) {
-    save(notes().map((n) => (n.id === d.star ? { ...n, star: !n.star } : n)));
-    render();
-  }
-  if (b.id === "expand") {
-    expanded = !expanded;
-    render();
-  }
-  if ("v" in d || d.tag || d.month) {
-    v = Number(d.v || 0);
-    tag = d.tag === tag ? "" : d.tag || "";
-    month = d.month === month ? "" : d.month || "";
-    q.value = "";
-    home();
-  }
 });
-document
-  .querySelectorAll("aside h3")
-  .forEach((h) => (h.onclick = () => h.parentNode.classList.toggle("open")));
 q.oninput = render;
 document.onkeydown = (e) => {
-  if (
-    e.key === "/" &&
-    !dialog.open &&
-    !$("#layout").hidden &&
-    document.activeElement !== q
-  ) {
+  if (e.key === "/" && !dialog.open && document.activeElement !== q) {
     e.preventDefault();
-    q.focus();
+    location.hash = "search";
   }
 };
 $("#backup").onclick = () => {
@@ -540,12 +510,6 @@ $("#file").onchange = async (e) => {
   }
   e.target.value = "";
 };
-$("#restore").insertAdjacentHTML(
-  "beforebegin",
-  "<section><h3>" +
-    icon("library") +
-    '写作与发布</h3><div><p>编辑仅存本机。点击顶部下载按钮导出全部笔记，检查后由仓库所有者<a href="https://github.com/nullptr-qwq/nullptr-qwq.github.io/upload/master" target="_blank" rel="noopener">上传 notes.json</a> 到仓库根目录，提交后公开。</p><button id="sync">恢复线上版本</button></div></section>',
-);
 $("#sync").onclick = () => {
   if (confirm("放弃本机修改并重新加载线上版本？")) {
     localStorage.removeItem(key);
