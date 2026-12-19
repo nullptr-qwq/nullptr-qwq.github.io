@@ -1,4 +1,5 @@
 import "./style.css";
+import { unlock } from "./unlock.js";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 import { marked } from "marked";
@@ -59,10 +60,10 @@ function markdown(s) {
   let el = document.createElement("div");
   el.innerHTML = purify.sanitize(marked.parse(raw), {
     ALLOWED_TAGS:
-      "p br strong em del a code pre h1 h2 h3 h4 h5 h6 table thead tbody th tr td ul ol li blockquote hr".split(
+      "p br strong em del a img code pre h1 h2 h3 h4 h5 h6 table thead tbody th tr td ul ol li blockquote hr".split(
         " ",
       ),
-    ALLOWED_ATTR: ["href", "class"],
+    ALLOWED_ATTR: ["href", "class", "src", "alt"],
     ALLOWED_URI_REGEXP: /^https?:/i,
   });
   let walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
@@ -98,7 +99,7 @@ const key = "nullptr.journal.v1",
   read = () => JSON.parse(localStorage.getItem(key) || "null");
 let initial = "",
   published = [],
-  data = read(),
+  data = null,
   v = 0,
   tag = "",
   month = "",
@@ -111,7 +112,16 @@ const notes = () => data ?? published,
   fields = form.elements;
 function save(next) {
   try {
-    localStorage.setItem(key, JSON.stringify(next));
+    const originals = new Map(published.map(n => [n.id, n]));
+    const drafts = [], stars = [];
+    for (const n of next) {
+      const original = originals.get(n.id);
+      if (!original || JSON.stringify({...n, star:false}) !== JSON.stringify(original))
+        drafts.push(n);
+      else if (n.star) stars.push(n.id);
+      originals.delete(n.id);
+    }
+    localStorage.setItem(key, JSON.stringify({drafts, stars, hidden:[...originals.keys()]}));
     data = next;
     return true;
   } catch {
@@ -459,6 +469,7 @@ document.addEventListener("click", async (e) => {
 });
 q.oninput = render;
 document.onkeydown = (e) => {
+  if (!data) return;
   if (e.key === "/" && !dialog.open && document.activeElement !== q) {
     e.preventDefault();
     location.hash = "search";
@@ -516,14 +527,14 @@ $("#sync").onclick = () => {
     location.reload();
   }
 };
-window.onhashchange = route;
-fetch("./notes.json", { cache: "no-store" })
-  .then((r) => r.json())
-  .then((a) => (published = validate(a)))
-  .catch(() =>
-    $("#hero").insertAdjacentHTML(
-      "afterend",
-      "<p>线上笔记加载失败，请刷新重试。</p>",
-    ),
-  )
-  .finally(route);
+unlock(validate).then(a => {
+  published = a;
+  const local = read();
+  const drafts = Array.isArray(local) ? local : local?.drafts || [];
+  const skip = new Set([...drafts.map(n => n.id), ...(local?.hidden || [])]);
+  data = drafts.concat(a.filter(n => !skip.has(n.id)).map(n =>
+    local?.stars?.includes(n.id) ? {...n, star:true} : n
+  ));
+  window.onhashchange = route;
+  route();
+});
