@@ -11,6 +11,6 @@
 
 ## 开发
 
-根目录运行 python3 -m http.server 3000。编辑 src/app.js 和 src/style.css 后，在 src 目录运行 npm ci 和 npm run build，再将 dist 下的构建产物复制到根目录。页面结构和插图直接编辑根目录 index.html 和 lake.jpg。
+根目录运行 python3 -m http.server 3000。编辑 src/app.js 和 src/style.css 后，在 src 目录运行 npm ci 和 npm run build，再将 dist 下的构建产物复制到根目录。页面结构和插图直接编辑根目录 index.html 和 star-rail.webp。
 
-背景来自 [Unsplash](https://images.unsplash.com/photo-1501785888041-af3ef285b470)，遵循 [Unsplash License](https://unsplash.com/license)。头像来自站长 GitHub 公开资料。
+背景来自 [《崩坏：星穹铁道》官方启动器](https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/06/710a2f8876cd135cb631c8ea52b1341a_6140674871532348054.webp)，© HoYoverse。头像来自站长 GitHub 公开资料。

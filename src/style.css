@@ -29,11 +29,11 @@ body.dark {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(#0a25384d, #00172c24 55%, #001d363d),
-    url(/lake.jpg) center center/cover;
+    linear-gradient(#100b2370, #11061c29 32%, #1a0c274d 50%, #100b2326 70%, #100b2359),
+    url(/star-rail.webp) 74% center/cover;
 }
 .dark #wall {
-  filter: brightness(0.43) saturate(0.74);
+  filter: brightness(0.64) saturate(0.84);
 }
 a,
 button {
@@ -125,7 +125,7 @@ svg {
     650 clamp(40px, 4vw, 60px)/1.15 "Trebuchet MS",
     system-ui;
   letter-spacing: -1.5px;
-  text-shadow: 0 2px 16px #001e3d66;
+  text-shadow: 0 2px 6px #170b20aa, 0 4px 24px #170b2080;
 }
 #hero a {
   position: absolute;
@@ -447,3 +447,4 @@ summary {
 .excerpt p {
   margin: 0;
 }
+@media (orientation: portrait) { #wall { background-position: 81% center; } }
