@@ -1,7 +1,6 @@
----
-# You don't need to edit this file, it's empty on purpose.
-# Edit theme's home layout instead if you wanna make some changes
-# See: https://jekyllrb.com/docs/themes/#overriding-theme-defaults
-layout: home
-author_profile: true
----
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>nullptr 的 OI 手记</title><link rel="stylesheet" href="app.css">
+<header><nav><a class="logo" href="#"><svg width="36" height="36" viewBox="0 0 36 36"><path fill="#242521" d="M3 19L4 3Q5 1 14 9H22Q32 1 32 4L34 20Q35 32 18 32T3 19"/><path stroke="#ffca4b" stroke-width="3" stroke-linecap="round" d="M12 17v4m12-4v4"/></svg>nullptr<span>_</span></a><div id="nav"></div><button id="backup" title="导出全部笔记" aria-label="导出全部笔记"><i data-lucide="download"></i></button><button class="gold" id="add"><i data-lucide="pen-line"></i>写笔记</button></nav></header>
+<main><section id="hero"><small>OI NOTEBOOK　 /　 @nullptr-qwq</small><h1>我的 OI 手记<span>.</span></h1><div>记下每一道题，和想通它的那一刻。</div><div id="stats"></div><img src="cat.svg" alt="一只在电脑前推导树形 DP 的黑猫"></section>
+<div id="layout"><section><div class="bar"><h2 id="heading"></h2><label class="search"><i data-lucide="search"></i><input id="q" placeholder="搜索题号、标题、正文…" aria-label="搜索笔记"><kbd>/</kbd></label></div><div id="list"></div></section><aside><section><h3><i data-lucide="calendar-days"></i>月度题集</h3><div id="months"></div></section><section><h3><i data-lucide="hash"></i>算法标签</h3><div id="tags"></div></section><button id="restore">导入备份</button><input type="file" hidden id="file" accept=".json"></aside></div>
+<article hidden></article><footer>nullptr-qwq　/　OI Notebook</footer></main>
+<dialog><form><div class="bar"><h2>编辑手记</h2><button type="button" id="close" aria-label="关闭">✕</button></div><input name="title" placeholder="题号与标题" required maxlength="180"><div class="pair"><input name="month" type="month" required><input name="url" type="url" placeholder="原题链接" pattern="https?://.+"></div><input name="tags" placeholder="算法标签，用逗号分隔"><textarea name="body" placeholder="Markdown 正文"></textarea><div id="preview" hidden></div><p>支持 Markdown、$公式$、围栏代码块。修改仅保存在本浏览器，请定期导出备份。</p><div class="bar"><button id="del" type="button">删除</button><button id="toggle" type="button">预览</button><button class="gold">保存笔记</button></div></form></dialog><script src="app.js"></script></html>

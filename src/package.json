@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "dompurify": "^3.5.1",
+    "esbuild": "^0.28.2",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.16.47",
+    "lucide": "^1.94.0",
+    "marked": "^15.0.12"
+  },
+  "scripts": {
+    "build": "esbuild app.js --bundle --minify --loader:.woff2=file --loader:.woff=file --loader:.ttf=file --outfile=dist/app.js"
+  }
+}
