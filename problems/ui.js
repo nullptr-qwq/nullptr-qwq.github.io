@@ -1,10 +1,10 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+import {login} from './auth.js';
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s#_-]/g,'');
 const coll=new Intl.Collator('zh-CN',{numeric:true});
 const opts=arr=>arr.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');
-let files,rows,byFile=false,page=1,results,sel=null,box;
+let files,rows,byFile=false,page=1,results,sel=null;
 const size=24;
 const date=ms=>new Date(ms+8*3600000).toISOString().slice(0,16).replace('T',' ');
 const monthLabel=m=>m.slice(0,4)+' 年 '+Number(m.slice(5))+' 月';
@@ -18,32 +18,18 @@ function group(r,j){
  const total=results.filter(f=>f.month===r.month).length;
  return '<div class="month">'+monthLabel(r.month)+'<span>'+total+' 份</span></div>';
 }
-$('gate').onsubmit=async e=>{
- e.preventDefault();
- const b=e.target.querySelector('button'); b.disabled=true;
- $('status').textContent='正在解锁…';
- try{
-  if(!box){const r=await fetch('index.json?v=rail2',{cache:'no-store'});if(!r.ok)throw Error();box=await r.json()}
-  const pass=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value),'PBKDF2',false,['deriveKey']);
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(box.salt),iterations:600000,hash:'SHA-256'},pass,{name:'AES-GCM',length:256},false,['decrypt']);
-  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(box.iv)},key,bytes(box.data));
-  const data=JSON.parse(new TextDecoder().decode(raw));
+login('index.json', $('login'), $('lock')).then(data=>{
   files=data.files.map(([name,unit,total,,modified],id)=>({id,name,unit,total,modified,month:date(modified).slice(0,7),text:norm(name),train:name.startsWith('训练记录/'),items:[]}));
   rows=data.rows.map(([id,site,title,url,refs])=>{
    const row={id,site,title,url,refs:refs.slice().sort(([a],[b])=>newest(files[a],files[b])),text:norm([id,site,title,url].join(' '))};
    for(const [j,loc,kind] of refs)files[j].items.push({row,loc,kind});
    return row;
   });
-  $('pw').value='';$('status').textContent='';
-  $('gate').hidden=true;$('app').hidden=$('lock').hidden=false;
+
+  $('app').hidden=$('lock').hidden=false;
   $('site').innerHTML=opts([['','全部平台'],...Array.from(new Set(rows.map(r=>r.site))).sort().map(s=>[s,s])]);
   months();switchView(true);
- }catch(err){
-  $('status').textContent=!crypto.subtle?'请通过 HTTPS 打开页面。':err.name==='OperationError'?'密码不正确，请重试。':'未能加载索引，请刷新重试。';
-  $('pw').select();
- }finally{b.disabled=false}
-};
-$('lock').onclick=()=>location.reload();
+});
 function switchView(mode,selected=null){
  if(sel!==null&&selected===null)$('q').value='';
  byFile=mode;sel=selected;

@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>选讲题库 · OI Index</title>
-<link rel="stylesheet" href="style.css?v=rail2">
-<header><div class="wrap"><a href="/" class="brand">←　nullptr's Blog</a><button id="lock" hidden>锁定题库</button></div></header>
+<link rel="stylesheet" href="style.css?v=account1">
+<header><div class="wrap"><a href="/" class="brand">←　nullptr's Blog</a><button id="lock" hidden>退出登录</button></div></header>
 <main class="wrap">
 <section class="hero">
 <div><small>✦　OI PROBLEM INDEX</small><h1>选讲题库</h1><p id="summary">按题号找课件，按课件查原题。</p></div></section>
-<form id="gate"><label for="pw">访问密码</label><div class="entry"><input type="password" id="pw" required autocomplete="current-password" autofocus placeholder="输入统一密码"><button class="primary">进入题库 →</button></div><p id="status" role="status"></p></form>
+<div id="login"></div>
 <section id="app" hidden>
 <div class="tabs"><button id="byFile">按课件</button><button id="byId">按题目</button>
 <select id="scope" aria-label="资料范围"><option value="0">课件目录</option><option value="1">训练记录</option><option value="2">全部资料</option></select></div>
@@ -22,5 +22,5 @@
 <p>部分平台仅显示题号。原题链接可能需要登录。未上传课件正文。题名参考 <a href="https://cdn.luogu.com.cn/problemset-open/latest.ndjson.gz">洛谷开放题库</a>、<a href="https://codeforces.com/api/problemset.problems">Codeforces</a> 和 <a href="https://kenkoooo.com/atcoder/resources/problems.json">AtCoder Problems</a>。</p></details>
 </section>
 </main>
-<script type="module" src="ui.js?v=rail2"></script>
+<script type="module" src="ui.js?v=account1"></script>
 </html>

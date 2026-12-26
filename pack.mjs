@@ -4,14 +4,20 @@ import {createHash,createCipheriv,createDecipheriv,randomBytes} from 'node:crypt
 const source=path.resolve('../main/all solution set');
 const {salt,key}=JSON.parse(fs.readFileSync('../oi-blog-tools/local-key.json','utf8'));
 const secret=Buffer.from(key,'base64');
-const notes=fs.readdirSync(source).filter(f=>/\.md$/i.test(f)).sort().reverse().map(file=>{
-  const base=file.slice(0,-3), full=path.join(source,file);
+const paths=new Map(fs.readdirSync(source).filter(f=>/\.md$/i.test(f)).map(f=>[f,path.join(source,f)]));
+for(const relative of ['26.12-27.2/2026.12-2.md','2026.12-3.md','不想写题解 2026.12.md']){
+  const name=path.basename(relative), full=path.resolve('../main',relative);
+  if(fs.existsSync(full))paths.set(name,full);
+  else if(!paths.has(name))throw Error('找不到笔记 '+name);
+}
+const notes=[...paths.keys()].sort().reverse().map(file=>{
+  const base=file.slice(0,-3), full=paths.get(file);
   const body=new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(full));
   if(!body.trim()) throw Error('空文件 '+file);
   const date=base.match(/^(?:20)?(\d\d)\.(\d{1,2})\b/) || body.slice(0,160).match(/20(\d\d)\.(\d{1,2})\./);
   const modified=fs.statSync(full).mtime;
   const month=date?'20'+date[1]+'-'+date[2].padStart(2,'0'):modified.getFullYear()+'-'+String(modified.getMonth()+1).padStart(2,'0');
-  const title=body.match(/^#{1,2}[ \t]+(.+)/)?.[1].trim() || base;
+  const title=base.startsWith('不想写题解')?base:body.match(/^#{1,2}[ \t]+(.+)/)?.[1].trim() || base;
   return {id:'md-'+createHash('sha256').update(file).digest('hex').slice(0,24),
     title,month,body,type:base.includes('模拟赛')?'比赛复盘':'题解',
     tags:[base.startsWith('noi26')?'NOI 2026':base.includes('集训队')?'集训队':base.includes('模拟赛')?'模拟赛':'做题记录'],url:'',star:false};

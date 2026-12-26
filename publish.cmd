@@ -10,7 +10,7 @@ if not "%blogremote%"=="https://github.com/nullptr-qwq/nullptr-qwq.github.io.git
 git diff --cached --quiet || goto fail
 node pack.mjs || goto fail
 if /i "%~1"=="--check" exit /b 0
-set "files=notes.json app.js index.html src/app.js src/unlock.js pack.mjs publish.cmd README.md"
+set "files=notes.json app.js index.html src/app.js src/unlock.js problems/auth.js pack.mjs publish.cmd README.md"
 git add -- %files% || goto fail
 git diff --cached --quiet
 if errorlevel 1 (
