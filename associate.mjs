@@ -9,18 +9,23 @@ export function associate(notes,secret,salt,decrypt){
  const urls=new Map(rows.map(([id,,,url])=>[url.toLowerCase().replace(/^https?:\/\//,''),id]));
  const links={},sources={};
  const entry=id=>links[id]??={notes:[],code:[]};
- const codeFiles=fs.readdirSync('../Practice',{withFileTypes:true}).filter(f=>f.isFile()&&/\.cpp$/i.test(f.name));
+ const roots=['../Practice/','../../Code/Practice/'];
+ const codeFiles=roots.flatMap(root=>fs.readdirSync(root,{withFileTypes:true})
+   .filter(f=>f.isFile()&&/\.cpp$/i.test(f.name)).map(f=>({root,name:f.name})));
  if(!codeFiles.length)throw Error('Practice 目录为空');
- for(const {name} of codeFiles){
+ for(const {root,name} of codeFiles){
   const id=ids.get(name.slice(0,-4).toUpperCase());
   if(!id)continue;
-  const raw=fs.readFileSync('../Practice/'+name);
+  const raw=fs.readFileSync(root+name);
   let text;
   try{text=new TextDecoder('utf-8',{fatal:true}).decode(raw)}
   catch{text=new TextDecoder('gb18030',{fatal:true}).decode(raw)}
   if(!text.trim()||text.includes('\0'))continue;
   if(/-----BEGIN .*PRIVATE KEY|gh[pousr]_[a-zA-Z0-9]{25}|(?:password|api[_-]?key|access_token)\s*[:=]\s*["'][^"']{5}/i.test(text))throw Error('请检查敏感信息 '+name);
-  sources[name]=text;entry(id).code.push(name);
+  const versions=entry(id).code;
+  if(versions.some(file=>sources[file]===text))continue;
+  const label=root===roots[0]?name:'Code/Practice/'+name;
+  sources[label]=text;versions.push(label);
  }
  for(const note of notes){
   note.related={};
