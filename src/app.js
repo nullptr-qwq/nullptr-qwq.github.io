@@ -231,6 +231,7 @@ function home() {
   route();
 }
 function route() {
+  if (location.hash === "#search") return location.replace("/problems/#search");
   const [,noteId,section] = location.hash.split("/");
   let n = location.hash.startsWith("#note/") && notes().find(x=>x.id===noteId),
     art = $("article");
@@ -306,7 +307,6 @@ function route() {
   window.scrollTo(0, location.hash === "#posts" ? $("#hero").offsetHeight : 0);
   const focused=art.querySelector(".focus-problem");
   if(focused)window.scrollTo(0,focused.getBoundingClientRect().top+window.scrollY-95);
-  if (location.hash === "#search") q.focus();
 }
 document.onscroll = () => {
   $("header").classList.toggle(
@@ -323,7 +323,7 @@ document.onscroll = () => {
     .querySelectorAll("#toc button")
     .forEach((b, i) => b.classList.toggle("on", i === idx));
 };
-$("#search").onclick = () => (location.hash = "search");
+$("#search").onclick = () => location.assign("/problems/#search");
 document.body.classList.toggle("dark", localStorage.dark === "true");
 $("#mode").onclick = () =>
   (localStorage.dark = document.body.classList.toggle("dark"));
@@ -450,7 +450,7 @@ document.onkeydown = (e) => {
   if (!data) return;
   if (e.key === "/" && !dialog.open && document.activeElement !== q) {
     e.preventDefault();
-    location.hash = "search";
+    location.assign("/problems/#search");
   }
 };
 $("#backup").onclick = () => {

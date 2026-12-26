@@ -92,3 +92,39 @@ pre code{font:inherit}
 .hljs-comment{color:#93a8bd;font-style:italic}
 .hljs-params,.hljs-variable{color:#dde6f3}
 @media(max-width:680px){.prose{padding:12px;font-size:15px}.inner{padding:4px 8px 10px}#list .solution>summary,#detail .solution>summary{padding:11px}.solution>summary strong{flex-basis:100%}#detail{margin-top:10px}}
+.hubnav{font-size:15px;color:#e8f4ff;padding:8px 5px}
+#hub{margin:36px auto;padding:clamp(16px,3vw,36px);background:#f7fafe;border-radius:20px;box-shadow:0 20px 65px #07142b50;overflow-wrap:anywhere}
+#hub h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em}
+.query,#pills,.suggest,.hit footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.query{margin:22px 0 16px}
+.query input{flex:1;min-width:0;border:1px solid #b1c8d3;border-radius:11px;padding:13px 18px;background:white}
+.query button,#more{background:#12645f;color:white;padding:12px 18px;border-radius:9px}
+#more{margin-top:18px}
+#pills button,.suggest button{border-radius:22px;background:#e5ecf2;font-size:14px;padding:7px 15px}
+#pills [aria-pressed=true]{color:white;background:#174961}
+#hits{margin:20px 0 12px;font-size:14px}
+.hit,.trick,.brief{border:1px solid #dbe4eb;border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
+.hit,.trick summary,#detail .brief summary,#list .brief summary{padding:16px 20px}
+.hit b,.trick b{font-size:16px}
+.kind{font-size:12px;display:inline-block;color:#106256;background:#daf2ec;border-radius:6px;padding:3px 8px;margin-right:12px}
+.hit p{margin:9px 0;font-size:14px}
+.hit footer,.trick footer,.prose .origin,.pending{font-size:13px;color:#5b7285}
+.hit footer span{margin-left:auto}
+.hit footer button,.hit footer a{font-weight:600;color:#12665f;padding:0 4px}
+#hub mark{border-radius:3px;background:#ffe6a1;color:#533814}
+.trick summary,#list .brief summary,#detail .brief summary{display:flex;align-items:center;gap:8px;list-style:none}
+.trick summary:after,.brief summary:after{content:"＋";margin-left:auto}
+.trick[open] summary:after,.brief[open] summary:after{content:"−"}
+.trick[open] summary,.brief[open] summary{background:#e5f0f5}
+.trick small,.brief small{font:12px system-ui;color:#556b79;letter-spacing:0}
+.trick .kind{flex-shrink:0}
+.pending{padding:8px 0}
+.brief summary{font-weight:650;color:#125f59}
+.prose .origin{margin-top:12px}
+@media(max-width:680px){
+ header .wrap{gap:8px}.brand,.hubnav{font-size:14px;padding:2px}#lock{font-size:12px;padding:5px 7px}
+ .trick small{display:none}.trick .kind{margin:0}#hub{margin-top:15px}
+ .hit,.trick summary,#list .brief summary,#detail .brief summary{padding:12px}
+ #pills{gap:6px}#pills button{font-size:12px;padding:6px 10px}
+ .query input{padding:10px}.query button{padding:9px 12px}
+}
