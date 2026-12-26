@@ -29,8 +29,18 @@ body.dark {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(#100b2370, #11061c29 32%, #1a0c274d 50%, #100b2326 70%, #100b2359),
-    url(/star-rail.webp) 74% center/cover;
+    radial-gradient(ellipse at 95% 5%, #216e7659, transparent 50%),
+    linear-gradient(125deg, #101b31, #16324c 55%, #10383d);
+}
+#wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #a6d1ea0c 1px, transparent 1px),
+    linear-gradient(#a6d1ea0c 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(155deg, black, transparent 80%);
 }
 .dark #wall {
   filter: brightness(0.64) saturate(0.84);
@@ -447,4 +457,3 @@ summary {
 .excerpt p {
   margin: 0;
 }
-@media (orientation: portrait) { #wall { background-position: 81% center; } }
