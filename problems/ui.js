@@ -33,21 +33,18 @@ login('index.json', $('login'), $('lock')).then(async data=>{
   months();switchView(true);
   function fromHash(){
    const id=location.hash.slice(1);
-   if(!id)return;
    const r=rows.find(x=>x.id.toLowerCase()===id.toLowerCase());
-   if(r)jump(r.id,true);
+   $('app').hidden=!!r;
+   $('detail').hidden=!r;
+   document.querySelector('.hero').hidden=!!r;
+   document.title=r?r.id+' · '+(r.title||'选讲题库'):'选讲题库 · OI Index';
+   $('detail').replaceChildren();
+   if(!r)return;
+   $('detail').innerHTML='<a class="back" href="#">← 返回题库</a><h1>'+tag(r.site)+' '+esc(r.id)+' '+esc(r.title)+'</h1>'+content({...r,items:r.refs},true);
+   window.scrollTo(0,0);
   }
   window.onhashchange=fromHash;fromHash();
 }).catch(()=>{$('summary').textContent='关联索引加载失败，请刷新重试。'});
-function jump(id,all=false){
- if(all){$('scope').value='2';months()}
- $('site').value=$('match').value='';
- switchView(false);$('q').value=id;filter();
- const i=results.findIndex(r=>r.id===id);
- if(i<0)return;
- page=Math.floor(i/size)+1;paint();
- $('list').querySelectorAll('details')[i%size].open=true;topList();
-}
 function switchView(mode,selected=null){
  if(sel!==null&&selected===null)$('q').value='';
  byFile=mode;sel=selected;$('mine').hidden=mode;
@@ -88,8 +85,29 @@ const pos=(j,l,k)=>'<span>'+(!l?'':l==='0'?'文件名':files[j].unit+' '+esc(l))
 function expand(r){
  if(!r.items.length)return '<p>尚未识别出可定位的公开题目，请对照原件核对。</p>';
  if(byFile)return r.items.slice().sort((a,b)=>(parseInt(a.loc)||Infinity)-(parseInt(b.loc)||Infinity)).map(x=>'<div class="ref">'+'<button data-jump="'+esc(x.row.id)+'">'+title(x.row)+'</button>'+pos(r.id,x.loc,x.kind)+'</div>').join('');
- return '<div class="open">'+link(r,'打开原题')+r.code.map(name=>'<button class="showcode" data-code="'+esc(name)+'">查看代码 · '+esc(name)+'</button>').join('')+'</div>'+r.notes.map(n=>'<a class="solution" target="_blank" rel="noopener" href="/#note/'+encodeURIComponent(n.id)+'/'+n.i+'">我的题解 · '+esc(n.title)+'　'+esc(n.label)+' ↗</a>').join('')+'<div class="refsLabel">资料出处</div>'+r.items.map(([j,l,k])=>'<div class="ref"><button data-file="'+j+'">'+esc(files[j].name)+'<time>'+date(files[j].modified)+'</time></button>'+pos(j,l,k)+'</div>').join('');
+ return content(r,false);
 }
+let notesPromise;
+const reader=()=>import('./reader.js?v=2');
+function content(r,full){
+ const solutions=r.notes.map((n,i)=>'<details class="solution" data-note="'+esc(n.id)+'" data-heading="'+n.i+'" '+(full&&i===0?'open':'')+'><summary><span>我的题解 · '+esc(n.title)+'</span><strong>'+esc(n.label)+'</strong></summary><div class="prose">正在读取题解…</div></details>').join('');
+ const actions='<div class="open">'+r.code.map(name=>'<button class="showcode" data-code="'+esc(name)+'">查看代码 · '+esc(name)+'</button>').join('')+(full?'':'<a href="#'+esc(r.id)+'">题目详情</a>')+link(r,'打开原题')+'</div>';
+ return solutions+actions+'<div class="refsLabel">资料出处</div>'+r.items.map(([j,l,k])=>'<div class="ref"><button data-file="'+j+'">'+esc(files[j].name)+'<time>'+date(files[j].modified)+'</time></button>'+pos(j,l,k)+'</div>').join('');
+}
+document.addEventListener('toggle',async e=>{
+ const d=e.target;
+ if(!d.matches?.('details.solution')||!d.open||d.dataset.loaded)return;
+ const body=d.querySelector('.prose');
+ try{
+  const [notes,{markdown,sectionText}]=await Promise.all([notesPromise??=loadPrivate('../notes.json'),reader()]);
+  const note=notes.find(n=>n.id===d.dataset.note);
+  const section=sectionText(note.body,Number(d.dataset.heading));
+  body.innerHTML=section?markdown(section):'<p>原笔记此处只有标题。</p>';
+  d.dataset.loaded='1';
+ }catch{
+  notesPromise=null;body.textContent='读取失败，收起后重新展开可重试。';
+ }
+},true);
 function topList(){$('app').scrollIntoView({block:'start'})}
 function paint(){
  const start=(page-1)*size,total=Math.ceil(results.length/size);
@@ -102,24 +120,34 @@ function paint(){
  $('pages').innerHTML=total<2?'':(page>1?btn(page-1,'‹'):'')+numbers.map((n,i)=>(i&&n-numbers[i-1]>1?'…':'')+btn(n,n)).join('')+(page<total?btn(page+1,'›'):'');
 }
 $('pages').onclick=e=>{if(e.target.dataset.page){page=+e.target.dataset.page;paint();topList()}};
-let sourcePromise;
-$('list').onclick=async e=>{
+let sourcePromise,originalSource;
+$('detail').onclick=$('list').onclick=async e=>{
  const d=e.target.closest('button')?.dataset;
  if(!d)return;
- if(d.file!==undefined)switchView(true,+d.file);
- if(d.jump)jump(d.jump);
+ if('copy' in d){
+  const btn=e.target.closest('button');
+  try{await navigator.clipboard.writeText(btn.nextElementSibling.textContent);btn.textContent='已复制'}catch{btn.textContent='请手动复制'}
+ }
+ if(d.file!==undefined){
+  if(!$('detail').hidden){
+   history.replaceState(null,'',location.pathname);window.onhashchange();
+   $('scope').value='2';months();
+  }
+  switchView(true,+d.file);
+ }
+ if(d.jump)location.hash=d.jump;
  if(d.code){
   $('filename').textContent=d.code;
   $('source').textContent='正在解密代码…';$('copy').disabled=true;$('copy').textContent='复制';
   $('viewer').showModal();
   try{
-   const codes=await (sourcePromise??=loadPrivate('sources.json'));
+   const [codes,{highlightCpp}]=await Promise.all([sourcePromise??=loadPrivate('sources.json'),reader()]);
    if(!codes[d.code])throw Error();
-   if($('filename').textContent===d.code){$('source').textContent=codes[d.code];$('copy').disabled=false}
+   if($('filename').textContent===d.code){originalSource=codes[d.code];$('source').innerHTML=highlightCpp(originalSource).replace(/\r/g,'&#13;');$('viewer').querySelector('pre').scrollTop=0;$('copy').disabled=false}
   }catch{sourcePromise=null;$('source').textContent='代码加载失败，请关闭后重试。'}
  }
 };
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('source').textContent);$('copy').textContent='已复制'}catch{$('copy').textContent='请手动复制'}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(originalSource);$('copy').textContent='已复制'}catch{$('copy').textContent='请手动复制'}};
 $('close').onclick=()=>$('viewer').close();
 $('match').onchange=filter;
 $('byId').onclick=()=>switchView(false);
@@ -130,4 +158,4 @@ $('month').onchange=()=>{if(sel!==null)$('q').value='';sel=null;filter()};
 $('site').onchange=()=>{if($('sort').value==='empty')$('sort').value='name';filter()};
 $('sort').onchange=()=>{if($('sort').value==='empty')$('site').value='';filter()};
 $('reset').onclick=()=>{$('match').value='';$('month').value='';$('site').value=$('q').value='';switchView(byFile)};
-document.onkeydown=e=>{if(e.key==='/'&&rows&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}};
+document.onkeydown=e=>{if(e.key==='/'&&!$('app').hidden&&!$('viewer').open&&rows&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}};

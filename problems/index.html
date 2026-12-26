@@ -3,12 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>选讲题库 · OI Index</title>
-<link rel="stylesheet" href="style.css?v=linked1">
+<link rel="stylesheet" href="reader.css?v=2">
+<link rel="stylesheet" href="style.css?v=reader2">
 <header><div class="wrap"><a href="/" class="brand">←　nullptr's Blog</a><button id="lock" hidden>退出登录</button></div></header>
 <main class="wrap">
 <section class="hero">
 <div><small>✦　OI PROBLEM INDEX</small><h1>选讲题库</h1><p id="summary">按题号找课件，按课件查原题。</p></div></section>
 <div id="login"></div>
+<dialog id="viewer"><div class="viewerbar"><strong id="filename"></strong><button id="copy">复制</button><button id="close">关闭</button></div><pre><code id="source"></code></pre></dialog>
+<section id="detail" hidden></section>
 <section id="app" hidden>
 <div class="tabs"><button id="byFile">按课件</button><button id="byId">按题目</button>
 <select id="scope" aria-label="资料范围"><option value="0">课件目录</option><option value="1">训练记录</option><option value="2">全部资料</option></select></div>
@@ -16,7 +19,7 @@
 <select id="month" aria-label="修改月份"></select><select id="site" aria-label="平台"></select><select id="sort" aria-label="排序"></select></div>
 <div id="mine" hidden><select id="match" aria-label="个人资料筛选"><option value="">全部题目</option><option value="both">代码和题解都有</option><option value="code">有代码</option><option value="notes">有题解</option><option value="codeOnly">仅有代码</option><option value="notesOnly">仅有题解</option><option value="multi">多份课件收录</option><option value="star">标题带 * 的笔记</option></select><span id="stats"></span></div>
 <div class="sub"><span id="count" aria-live="polite"></span><button id="reset">清除筛选</button></div>
-<dialog id="viewer"><div class="viewerbar"><strong id="filename"></strong><button id="copy">复制</button><button id="close">关闭</button></div><pre><code id="source"></code></pre></dialog>
+
 <div id="list"></div><nav id="pages" aria-label="翻页"></nav>
 <details class="note"><summary>索引范围与标注说明</summary>
 <p>课件目录不含「训练记录」子目录。可在右上角切换资料范围。按原文件的修改时间（北京时间）归类，压缩包内资料使用外层 ZIP 的修改时间。按平台和题号合并，同题的不同平台版本可能分列。课件按文件计数，保留同名文件的相对路径。</p>
@@ -24,5 +27,5 @@
 <p>代码来自 Practice 中同题号的 C++ 文件，未验证是否通过。题解根据笔记标题和原题链接匹配，可能仅含思路。部分平台仅显示题号。原题链接可能需要登录。未上传课件正文。题名参考 <a href="https://cdn.luogu.com.cn/problemset-open/latest.ndjson.gz">洛谷开放题库</a>、<a href="https://codeforces.com/api/problemset.problems">Codeforces</a> 和 <a href="https://kenkoooo.com/atcoder/resources/problems.json">AtCoder Problems</a>。</p></details>
 </section>
 </main>
-<script type="module" src="ui.js?v=linked1"></script>
+<script type="module" src="ui.js?v=reader2"></script>
 </html>

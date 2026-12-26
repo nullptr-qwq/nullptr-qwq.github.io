@@ -1,12 +1,7 @@
 import "./style.css";
 import { unlock } from "./unlock.js";
-import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
-import { marked } from "marked";
-import purify from "dompurify";
-import katex from "katex";
-import hl from "highlight.js/lib/core";
-import cpp from "highlight.js/lib/languages/cpp";
+import {markdown} from "./markdown.js";
 import {
   createIcons,
   House,
@@ -16,7 +11,7 @@ import {
   Search,
   Tags,
 } from "lucide";
-hl.registerLanguage("cpp", cpp);
+
 const icons = () =>
   createIcons({ icons: { House, Archive, ChevronsDown, Moon, Search, Tags } });
 const $ = (s) => document.querySelector(s),
@@ -51,50 +46,6 @@ const snippets = [
   ],
 ];
 const fence = String.fromCharCode(96).repeat(3);
-function markdown(s) {
-  let math = [];
-  let raw = s.replace(
-    /```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/g,
-    (m) => (m.startsWith("$") ? "@@OI" + (math.push(m) - 1) + "@@" : m),
-  );
-  let el = document.createElement("div");
-  el.innerHTML = purify.sanitize(marked.parse(raw), {
-    ALLOWED_TAGS:
-      "p br strong em del a img code pre h1 h2 h3 h4 h5 h6 table thead tbody th tr td ul ol li blockquote hr".split(
-        " ",
-      ),
-    ALLOWED_ATTR: ["href", "class", "src", "alt"],
-    ALLOWED_URI_REGEXP: /^https?:/i,
-  });
-  let walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
-    nodes = [];
-  while (walk.nextNode()) nodes.push(walk.currentNode);
-  for (let node of nodes)
-    if (!node.parentElement.closest("code,pre") && node.data.includes("@@OI")) {
-      let frag = document.createDocumentFragment();
-      node.data.split(/@@OI(\d+)@@/g).forEach((v, i) => {
-        let m = math[v];
-        if (i % 2 && m) {
-          let d = m.startsWith("$$") ? 2 : 1,
-            x = document.createElement("span");
-          x.style.color = "inherit";
-          katex.render(m.slice(d, -d), x, {
-            throwOnError: false,
-            displayMode: d === 2,
-            maxSize: 20,
-          });
-          frag.append(x);
-        } else frag.append(v);
-      });
-      node.replaceWith(frag);
-    }
-  el.querySelectorAll("pre code").forEach((c) => {
-    if (/cpp|c\+\+|cxx/.test(c.className))
-      c.innerHTML = hl.highlight(c.textContent, { language: "cpp" }).value;
-    c.insertAdjacentHTML("beforebegin", "<button data-copy>复制</button>");
-  });
-  return el.innerHTML;
-}
 const key = "nullptr.journal.v1",
   read = () => JSON.parse(localStorage.getItem(key) || "null");
 let initial = "",
@@ -330,7 +281,7 @@ function route() {
       for(const id of ids){
         const a=document.createElement("a");
         a.href="/problems/#"+encodeURIComponent(id);
-        a.textContent=id+" · 题库与代码 ↗";
+        a.textContent=id+" · 题目详情 ↗";
         a.target="_blank";a.rel="noopener";
         bar.append(a);
       }

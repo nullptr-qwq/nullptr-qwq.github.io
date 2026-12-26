@@ -8,6 +8,6 @@
     "marked": "^15.0.12"
   },
   "scripts": {
-    "build": "esbuild app.js --external:/star-rail.webp --bundle --minify --loader:.woff2=file --loader:.woff=file --loader:.ttf=file --outfile=dist/app.js"
+    "build": "esbuild app.js --external:/star-rail.webp --bundle --minify --loader:.woff2=file --loader:.woff=file --loader:.ttf=file --outfile=dist/app.js && esbuild markdown.js --bundle --minify --format=esm --public-path=/ --loader:.woff2=file --loader:.woff=file --loader:.ttf=file --outfile=dist/problems/reader.js"
   }
 }
