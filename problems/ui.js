@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-import {login} from './auth.js';
+import {login,loadPrivate} from './auth.js?v=linked1';
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s#_-]/g,'');
 const coll=new Intl.Collator('zh-CN',{numeric:true});
 const opts=arr=>arr.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');
@@ -18,10 +18,12 @@ function group(r,j){
  const total=results.filter(f=>f.month===r.month).length;
  return '<div class="month">'+monthLabel(r.month)+'<span>'+total+' 份</span></div>';
 }
-login('index.json', $('login'), $('lock')).then(data=>{
+login('index.json', $('login'), $('lock')).then(async data=>{
+  const links=await loadPrivate('links.json');
   files=data.files.map(([name,unit,total,,modified],id)=>({id,name,unit,total,modified,month:date(modified).slice(0,7),text:norm(name),train:name.startsWith('训练记录/'),items:[]}));
   rows=data.rows.map(([id,site,title,url,refs])=>{
-   const row={id,site,title,url,refs:refs.slice().sort(([a],[b])=>newest(files[a],files[b])),text:norm([id,site,title,url].join(' '))};
+   const {notes=[],code=[]}=links[id]||{};
+   const row={id,site,title,url,notes,code,refs:refs.slice().sort(([a],[b])=>newest(files[a],files[b])),text:norm([id,site,title,url,...code,...notes.map(n=>n.label)].join(' '))};
    for(const [j,loc,kind] of refs)files[j].items.push({row,loc,kind});
    return row;
   });
@@ -29,10 +31,26 @@ login('index.json', $('login'), $('lock')).then(data=>{
   $('app').hidden=$('lock').hidden=false;
   $('site').innerHTML=opts([['','全部平台'],...Array.from(new Set(rows.map(r=>r.site))).sort().map(s=>[s,s])]);
   months();switchView(true);
-});
+  function fromHash(){
+   const id=location.hash.slice(1);
+   if(!id)return;
+   const r=rows.find(x=>x.id.toLowerCase()===id.toLowerCase());
+   if(r)jump(r.id,true);
+  }
+  window.onhashchange=fromHash;fromHash();
+}).catch(()=>{$('summary').textContent='关联索引加载失败，请刷新重试。'});
+function jump(id,all=false){
+ if(all){$('scope').value='2';months()}
+ $('site').value=$('match').value='';
+ switchView(false);$('q').value=id;filter();
+ const i=results.findIndex(r=>r.id===id);
+ if(i<0)return;
+ page=Math.floor(i/size)+1;paint();
+ $('list').querySelectorAll('details')[i%size].open=true;topList();
+}
 function switchView(mode,selected=null){
  if(sel!==null&&selected===null)$('q').value='';
- byFile=mode;sel=selected;
+ byFile=mode;sel=selected;$('mine').hidden=mode;
  $('byFile').classList.toggle('on',mode);$('byId').classList.toggle('on',!mode);
  $('sort').innerHTML=opts(mode?[['time','最近修改'],['name','按文件名'],['freq','收录最多'],['empty','待核对']]:[['freq','出处最多'],['name','按题号'],['multi','多份资料收录']]);
  if(selected!==null){$('q').value=files[selected].name;$('site').value=''}
@@ -49,20 +67,28 @@ function filter(){
   results=scope.filter(f=>sel===null||f.id===sel).map(f=>({...f,items:f.items.filter(({row:r})=>(!site||site===r.site)&&(f.text.includes(q)||r.text.includes(q)))}))
    .filter(f=>sort==='empty'?f.items.length===0&&!files[f.id].items.length&&f.text.includes(q):f.items.length||(!site&&f.text.includes(q)));
  }else{
+  const match=$('match').value;
   results=available.filter(r=>!site||r.site===site).map(r=>({...r,items:r.refs.filter(([j])=>allowed.has(j)&&(r.text.includes(q)||files[j].text.includes(q)))}))
    .filter(r=>r.items.length>=(sort==='multi'?2:1));
+  const count=fn=>results.filter(fn).length;
+  $('stats').textContent='有代码 '+count(r=>r.code.length)+'　有题解 '+count(r=>r.notes.length)+'　两者都有 '+count(r=>r.notes.length&&r.code.length);
+  results=results.filter(r=>{
+    const c=r.code.length,n=r.notes.length;
+    return !match||({both:c&&n,code:c,notes:n,codeOnly:c&&!n,notesOnly:n&&!c,multi:r.items.filter(([j])=>!files[j].train).length>1,star:r.notes.some(x=>x.label.includes('*'))})[match];
+  });
  }
  results.sort(byFile&&['time','empty'].includes(sort)?newest:(a,b)=>((sort==='freq'||sort==='multi')&&b.items.length-a.items.length)||coll.compare(a.name||a.id,b.name||b.id));
  paint();
 }
 const tag=s=>'<span class="tag" data-s="'+esc(s)+'">'+esc(s)+'</span>';
-const title=r=>'<span class="code">'+esc(r.id)+'</span>'+esc(r.title);
+const badges=r=>(r.code.length?'<b class="badge">代码</b>':'')+(r.notes.length?'<b class="badge noteBadge">题解</b>':'');
+const title=r=>'<span class="code">'+esc(r.id)+'</span>'+esc(r.title)+badges(r);
 const link=(r,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">'+text+' ↗</a>';
 const pos=(j,l,k)=>'<span>'+(!l?'':l==='0'?'文件名':files[j].unit+' '+esc(l))+'</span><em>'+esc(k)+'</em>';
 function expand(r){
  if(!r.items.length)return '<p>尚未识别出可定位的公开题目，请对照原件核对。</p>';
- if(byFile)return r.items.slice().sort((a,b)=>(parseInt(a.loc)||Infinity)-(parseInt(b.loc)||Infinity)).map(x=>'<div class="ref">'+link(x.row,title(x.row))+pos(r.id,x.loc,x.kind)+'</div>').join('');
- return '<div class="open">'+link(r,'打开原题')+'</div>'+r.items.map(([j,l,k])=>'<div class="ref"><button data-file="'+j+'">'+esc(files[j].name)+'<time>'+date(files[j].modified)+'</time></button>'+pos(j,l,k)+'</div>').join('');
+ if(byFile)return r.items.slice().sort((a,b)=>(parseInt(a.loc)||Infinity)-(parseInt(b.loc)||Infinity)).map(x=>'<div class="ref">'+'<button data-jump="'+esc(x.row.id)+'">'+title(x.row)+'</button>'+pos(r.id,x.loc,x.kind)+'</div>').join('');
+ return '<div class="open">'+link(r,'打开原题')+r.code.map(name=>'<button class="showcode" data-code="'+esc(name)+'">查看代码 · '+esc(name)+'</button>').join('')+'</div>'+r.notes.map(n=>'<a class="solution" target="_blank" rel="noopener" href="/#note/'+encodeURIComponent(n.id)+'/'+n.i+'">我的题解 · '+esc(n.title)+'　'+esc(n.label)+' ↗</a>').join('')+'<div class="refsLabel">资料出处</div>'+r.items.map(([j,l,k])=>'<div class="ref"><button data-file="'+j+'">'+esc(files[j].name)+'<time>'+date(files[j].modified)+'</time></button>'+pos(j,l,k)+'</div>').join('');
 }
 function topList(){$('app').scrollIntoView({block:'start'})}
 function paint(){
@@ -76,7 +102,26 @@ function paint(){
  $('pages').innerHTML=total<2?'':(page>1?btn(page-1,'‹'):'')+numbers.map((n,i)=>(i&&n-numbers[i-1]>1?'…':'')+btn(n,n)).join('')+(page<total?btn(page+1,'›'):'');
 }
 $('pages').onclick=e=>{if(e.target.dataset.page){page=+e.target.dataset.page;paint();topList()}};
-$('list').onclick=e=>{if(e.target.dataset.file!==undefined)switchView(true,+e.target.dataset.file)};
+let sourcePromise;
+$('list').onclick=async e=>{
+ const d=e.target.closest('button')?.dataset;
+ if(!d)return;
+ if(d.file!==undefined)switchView(true,+d.file);
+ if(d.jump)jump(d.jump);
+ if(d.code){
+  $('filename').textContent=d.code;
+  $('source').textContent='正在解密代码…';$('copy').disabled=true;$('copy').textContent='复制';
+  $('viewer').showModal();
+  try{
+   const codes=await (sourcePromise??=loadPrivate('sources.json'));
+   if(!codes[d.code])throw Error();
+   if($('filename').textContent===d.code){$('source').textContent=codes[d.code];$('copy').disabled=false}
+  }catch{sourcePromise=null;$('source').textContent='代码加载失败，请关闭后重试。'}
+ }
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('source').textContent);$('copy').textContent='已复制'}catch{$('copy').textContent='请手动复制'}};
+$('close').onclick=()=>$('viewer').close();
+$('match').onchange=filter;
 $('byId').onclick=()=>switchView(false);
 $('byFile').onclick=()=>switchView(true);
 $('q').oninput=()=>{sel=null;filter()};
@@ -84,5 +129,5 @@ $('scope').onchange=()=>{months();$('month').onchange()};
 $('month').onchange=()=>{if(sel!==null)$('q').value='';sel=null;filter()};
 $('site').onchange=()=>{if($('sort').value==='empty')$('sort').value='name';filter()};
 $('sort').onchange=()=>{if($('sort').value==='empty')$('site').value='';filter()};
-$('reset').onclick=()=>{$('month').value='';$('site').value=$('q').value='';switchView(byFile)};
+$('reset').onclick=()=>{$('match').value='';$('month').value='';$('site').value=$('q').value='';switchView(byFile)};
 document.onkeydown=e=>{if(e.key==='/'&&rows&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}};

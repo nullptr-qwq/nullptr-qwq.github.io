@@ -14,8 +14,15 @@ function session(action,value){
     };
   });
 }
+let activeKey;
+export async function loadPrivate(url){
+  const r=await fetch(url,{cache:'no-store'});
+  if(!r.ok||!activeKey)throw Error('读取失败');
+  return read(await r.json(),activeKey);
+}
 async function read(box,key){
   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(box.iv)},key,bytes(box.data));
+  activeKey=key;
   return JSON.parse(new TextDecoder().decode(raw));
 }
 export async function login(url,host,logout){

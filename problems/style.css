@@ -45,3 +45,19 @@ time{display:block;font:12px/1.6 system-ui;color:#60718b;font-variant-numeric:ta
 .month{background:#e1efef;color:#144e52}
 .hero small{color:#92e2d6}
 #reset{color:#11645f}
+#mine:not([hidden]),.viewerbar,.open{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#mine{margin-top:12px;color:#435969;font-size:14px}
+#match{padding:7px 10px}
+.badge{display:inline-block;font-size:12px;border-radius:5px;margin-left:7px;background:#ddf3eb;color:#116454;padding:1px 6px}
+.noteBadge{background:#e7ebfb;color:#435790}
+.showcode{background:#125e59;color:white;border-radius:7px;font-size:14px}
+.showcode:hover{background:#164346;color:white}
+.solution{display:block;background:#ebf2f9;border-radius:7px;margin-bottom:6px;padding:10px;overflow-wrap:anywhere}
+.refsLabel{color:#566679;font-size:13px;padding:12px 0 6px}
+#viewer{width:min(960px,94vw);border:0;border-radius:14px;padding:0;color:#ecf4ff;background:#102031}
+#viewer::backdrop{background:#081322aa}
+.viewerbar{padding:12px 18px;background:#1b354b;gap:6px}
+.viewerbar strong{margin-right:auto;overflow-wrap:anywhere}
+.viewerbar button{color:#c4f6ef}
+#viewer pre{margin:0;padding:18px;max-height:72dvh;overflow:auto;tab-size:4;font:14px/1.65 Consolas,monospace}
+@media(max-width:680px){#stats{font-size:12px}.ref button[data-jump]{grid-column:1/-1;overflow-wrap:anywhere}}

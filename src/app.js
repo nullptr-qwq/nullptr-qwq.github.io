@@ -280,8 +280,14 @@ function home() {
   route();
 }
 function route() {
-  let n = notes().find((x) => "#note/" + x.id === location.hash),
+  const [,noteId,section] = location.hash.split("/");
+  let n = location.hash.startsWith("#note/") && notes().find(x=>x.id===noteId),
     art = $("article");
+  const localNote=n;
+  // Section indices refer to the published Markdown, even if a draft has moved headings.
+  if (section && /^\d+$/.test(section) && location.hash.startsWith("#note/") &&
+      published.some(x=>x.id===noteId && x.body!==localNote?.body))
+    n = published.find(x=>x.id===noteId) || n;
   $("#layout").hidden = !!n;
   $("#reader").hidden = !n;
   $("#hero").hidden = !!location.hash && location.hash !== "#posts";
@@ -306,12 +312,31 @@ function route() {
       (n.star ? "取消星标" : "加入星标") +
       '</button><button id="edit">编辑</button></div>';
     $("#edit").onclick = () => edit(n);
+    if(n!==localNote){
+      $("#edit").hidden=$("#star").hidden=true;
+      art.querySelector(".meta").append(" · 正在查看发布版本");
+    }
     $("#star").onclick = (e) => {
       if (save(notes().map((x) => (x === n ? { ...n, star: !n.star } : x)))) {
         n = notes().find((x) => x.id === n.id);
         e.target.textContent = n.star ? "取消星标" : "加入星标";
       }
     };
+    const sections=art.querySelectorAll(".body :is(h1,h2,h3,h4,h5,h6)");
+    for(const [i,ids] of Object.entries(n.related||{})){
+      if(!sections[i])continue;
+      const bar=document.createElement("div");
+      bar.className="related";
+      for(const id of ids){
+        const a=document.createElement("a");
+        a.href="/problems/#"+encodeURIComponent(id);
+        a.textContent=id+" · 题库与代码 ↗";
+        a.target="_blank";a.rel="noopener";
+        bar.append(a);
+      }
+      sections[i].after(bar);
+    }
+    if(section && /^\d+$/.test(section))sections[section]?.classList.add("focus-problem");
     let heads = [...art.querySelectorAll(".body h1,.body h2,.body h3")];
     $("#toc").hidden = !heads.length;
     $("#toc").innerHTML =
@@ -328,6 +353,8 @@ function route() {
   render();
   document.onscroll();
   window.scrollTo(0, location.hash === "#posts" ? $("#hero").offsetHeight : 0);
+  const focused=art.querySelector(".focus-problem");
+  if(focused)window.scrollTo(0,focused.getBoundingClientRect().top+window.scrollY-95);
   if (location.hash === "#search") q.focus();
 }
 document.onscroll = () => {

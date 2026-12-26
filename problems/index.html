@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>选讲题库 · OI Index</title>
-<link rel="stylesheet" href="style.css?v=account1">
+<link rel="stylesheet" href="style.css?v=linked1">
 <header><div class="wrap"><a href="/" class="brand">←　nullptr's Blog</a><button id="lock" hidden>退出登录</button></div></header>
 <main class="wrap">
 <section class="hero">
@@ -14,13 +14,15 @@
 <select id="scope" aria-label="资料范围"><option value="0">课件目录</option><option value="1">训练记录</option><option value="2">全部资料</option></select></div>
 <div class="tools"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="q" aria-label="搜索" placeholder="题号、题名或课件名" autocomplete="off"><kbd>/</kbd></label>
 <select id="month" aria-label="修改月份"></select><select id="site" aria-label="平台"></select><select id="sort" aria-label="排序"></select></div>
+<div id="mine" hidden><select id="match" aria-label="个人资料筛选"><option value="">全部题目</option><option value="both">代码和题解都有</option><option value="code">有代码</option><option value="notes">有题解</option><option value="codeOnly">仅有代码</option><option value="notesOnly">仅有题解</option><option value="multi">多份课件收录</option><option value="star">标题带 * 的笔记</option></select><span id="stats"></span></div>
 <div class="sub"><span id="count" aria-live="polite"></span><button id="reset">清除筛选</button></div>
+<dialog id="viewer"><div class="viewerbar"><strong id="filename"></strong><button id="copy">复制</button><button id="close">关闭</button></div><pre><code id="source"></code></pre></dialog>
 <div id="list"></div><nav id="pages" aria-label="翻页"></nav>
 <details class="note"><summary>索引范围与标注说明</summary>
 <p>课件目录不含「训练记录」子目录。可在右上角切换资料范围。按原文件的修改时间（北京时间）归类，压缩包内资料使用外层 ZIP 的修改时间。按平台和题号合并，同题的不同平台版本可能分列。课件按文件计数，保留同名文件的相对路径。</p>
 <p>页码是 PDF 的物理页序号，幻灯片和行号从 1 开始。标注表示题号、链接或题名出现的位置，可能包含引用。重复页眉标作「目录」，分版表示原文只写了母题号。OCR 和题名匹配请对照原件复核。未识别到可靠题号的文件可在「按课件」中查看。</p>
-<p>部分平台仅显示题号。原题链接可能需要登录。未上传课件正文。题名参考 <a href="https://cdn.luogu.com.cn/problemset-open/latest.ndjson.gz">洛谷开放题库</a>、<a href="https://codeforces.com/api/problemset.problems">Codeforces</a> 和 <a href="https://kenkoooo.com/atcoder/resources/problems.json">AtCoder Problems</a>。</p></details>
+<p>代码来自 Practice 中同题号的 C++ 文件，未验证是否通过。题解根据笔记标题和原题链接匹配，可能仅含思路。部分平台仅显示题号。原题链接可能需要登录。未上传课件正文。题名参考 <a href="https://cdn.luogu.com.cn/problemset-open/latest.ndjson.gz">洛谷开放题库</a>、<a href="https://codeforces.com/api/problemset.problems">Codeforces</a> 和 <a href="https://kenkoooo.com/atcoder/resources/problems.json">AtCoder Problems</a>。</p></details>
 </section>
 </main>
-<script type="module" src="ui.js?v=account1"></script>
+<script type="module" src="ui.js?v=linked1"></script>
 </html>

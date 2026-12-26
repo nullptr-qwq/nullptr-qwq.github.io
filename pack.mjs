@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {associate} from './associate.mjs';
 import path from 'node:path';
 import {createHash,createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 const source=path.resolve('../main/all solution set');
@@ -23,6 +24,7 @@ const notes=[...paths.keys()].sort().reverse().map(file=>{
     tags:[base.startsWith('noi26')?'NOI 2026':base.includes('集训队')?'集训队':base.includes('模拟赛')?'模拟赛':'做题记录'],url:'',star:false};
 });
 if(!notes.length || notes.some(n=>!/^\d{4}-(0[1-9]|1[012])$/.test(n.month))) throw Error('请检查笔记目录和月份');
+associate(notes,secret,salt,decrypt);
 const plain=Buffer.from(JSON.stringify(notes));
 function decrypt(box){
   const buf=Buffer.from(box.data,'base64');
