@@ -22,9 +22,14 @@ jobs:
       - run: |
           mkdir public
           cp -r problems public/
-          cp THIRD-PARTY.txt index.html app.js app.css star-rail.webp avatar.png notes.json KaTeX_* public/
+          cp THIRD-PARTY.txt index.html app.js app.css avatar.png notes.json KaTeX_* public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+          name: github-pages-${{ github.run_attempt }}
+      - name: Allow uploaded artifact metadata to propagate
+        run: sleep 10
       - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
         id: deploy
