@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>群岛纪 · nullptr</title>
+<link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+<header><a href="/">← 博客</a><strong>♜ 群岛纪</strong><span>ISLES &amp; CROWNS</span><div></div><button data-a="help">玩法</button><button data-a="new">新战局</button><button id="logout" hidden>退出登录</button></header>
+<dialog id="login"><h2>登录群岛纪</h2></dialog>
+<main hidden>
+<div id="status"></div>
+<div class="board">
+<section id="map">
+<canvas aria-label="六边形地图，拖动平移，点击地块选中"></canvas>
+<canvas id="mini" width="300" height="192" aria-label="全局小地图，点击跳转"></canvas>
+<div class="tools"><button data-a="plus" title="放大">＋</button><button data-a="minus" title="缩小">−</button><button data-a="fit">全图</button><button data-a="home">定位</button></div>
+<div id="message" role="status"></div>
+</section>
+<aside>
+<nav><button data-a="tile">指挥</button><button data-a="empire">城邦</button><button data-a="science">科技</button><button data-a="treaty">外交</button></nav>
+<div id="content"></div>
+<footer><button data-a="idle" id="idle"></button><button data-a="turn" id="turn" class="gold">结束回合 →</button></footer>
+</aside>
+</div>
+<div id="bulletin"></div>
+</main>
+<dialog id="popup"><form method="dialog"><button>关闭</button></form><article></article></dialog>
+<script type="module" src="atlas.js"></script>
+</body></html>
